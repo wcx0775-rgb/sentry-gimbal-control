@@ -324,6 +324,7 @@ void GimbalInit(void)
 	LQR_init(&gimbal_lqr_yaw,   lqr_yaw_K,   MAX_OUT_LQR_YAW,   MAX_IOUT_LQR_YAW,   LQR_GIMBAL_DT);
     LQR_init(&gimbal_lqr_pitch, lqr_pitch_K, MAX_OUT_LQR_PITCH, MAX_IOUT_LQR_PITCH, LQR_GIMBAL_DT);
     LQR_init(&gimbal_lqr_fold,  lqr_fold_K,  MAX_OUT_LQR_FOLD,  MAX_IOUT_LQR_FOLD,  LQR_GIMBAL_DT);
+    GimbalLqrEso_Init();
 	
 	// 1 个 6020：小yaw 双环 PID（沿用原 pitch 6020 参数）
     const static fp32 small_yaw_angle[3]    = {KP_GIMBAL_SMALL_YAW_ANGLE,    KI_GIMBAL_SMALL_YAW_ANGLE,    KD_GIMBAL_SMALL_YAW_ANGLE};
@@ -491,8 +492,8 @@ void GimbalReference(void)
 			gimbal_imu_state = IMU_RECENTERING;
 			gimbal_direct.reference.pitch = gimbal_direct.feedback_pos.pitch;
 			gimbal_direct.reference.yaw = gimbal_direct.feedback_pos.yaw;
-			LQR_clear(&gimbal_lqr_yaw);
-			LQR_clear(&gimbal_lqr_pitch);
+			GimbalLqrEso_ResetYaw();
+			GimbalLqrEso_ResetPitch();
 			LQR_clear(&gimbal_lqr_fold);
 			PID_clear(&gimbal_small_yaw_pid.small_yaw_angle);
 			PID_clear(&gimbal_small_yaw_pid.small_yaw_velocity);
@@ -554,7 +555,7 @@ void GimbalReference(void)
     	if (gimbal_direct.last_mode != GIMBAL_MOTOR_TEST)
     	{
        		gimbal_direct.reference.yaw = gimbal_direct.yaw.fdb.pos;
-        	LQR_clear(&gimbal_lqr_yaw);
+        	GimbalLqrEso_ResetYaw();
     	}
 
     	// 遥控器 ch[0] 增量控制大yaw目标角（编码器闭环）
@@ -590,9 +591,9 @@ void GimbalConsole(void)
 	else if(gimbal_direct.mode == GIMBAL_IMU || gimbal_direct.mode == GIMBAL_GAP || gimbal_direct.mode == GIMBAL_INIT || gimbal_direct.mode == GIMBAL_AUTO_AIM)
 	{
 		//大yaw LQR(编码器反馈,与小yaw解耦)
-		gimbal_direct.yaw.set.tor = gimbal_direct.yaw.direction * LQR_calc(&gimbal_lqr_yaw, loop_fp32_constrain(gimbal_direct.reference.yaw - gimbal_direct.feedback_pos.yaw, -M_PI, M_PI), gimbal_direct.yaw.direction * gimbal_direct.yaw.fdb.vel);
+		gimbal_direct.yaw.set.tor = gimbal_direct.yaw.direction * GimbalLqrEso_CalcYaw(gimbal_direct.feedback_pos.yaw, gimbal_direct.yaw.direction * gimbal_direct.yaw.fdb.vel, gimbal_direct.yaw.direction * gimbal_direct.yaw.fdb.tor, gimbal_direct.reference.yaw, (uint8_t)(!gimbal_direct.yaw.offline));
 		//pitch LQR(IMU反馈)
-		gimbal_direct.pitch.set.tor = gimbal_direct.pitch.direction * LQR_calc(&gimbal_lqr_pitch, gimbal_direct.reference.pitch - gimbal_direct.feedback_pos.pitch, gimbal_direct.feedback_vel.pitch);
+		gimbal_direct.pitch.set.tor = gimbal_direct.pitch.direction * GimbalLqrEso_CalcPitch(gimbal_direct.feedback_pos.pitch, gimbal_direct.feedback_vel.pitch, gimbal_direct.pitch.direction * gimbal_direct.pitch.fdb.tor, gimbal_direct.reference.pitch, (uint8_t)(!gimbal_direct.pitch.offline));
 		//fold LQR(编码器反馈)
 		gimbal_direct.fold.set.tor = LQR_calc(&gimbal_lqr_fold, gimbal_direct.reference.fold - gimbal_direct.fold.fdb.pos, gimbal_direct.fold.fdb.vel);
 		//小yaw 双环PID(角度环IMU反馈,2ms分频; 速度环1ms)
@@ -641,7 +642,7 @@ void GimbalConsole(void)
 		// fold LQR 摇杆控角度（想调 fold 就取消下面这行注释）
 		// gimbal_direct.fold.set.tor = LQR_calc(&gimbal_lqr_fold, gimbal_direct.reference.fold - gimbal_direct.fold.fdb.pos, gimbal_direct.fold.fdb.vel);
 		// gimbal_direct.fold.set.tor = 0.3; //以恒定力矩转动，用来做系统辨识
-		 gimbal_direct.yaw.set.tor = gimbal_direct.yaw.direction * LQR_calc(&gimbal_lqr_yaw,loop_fp32_constrain(gimbal_direct.reference.yaw - gimbal_direct.yaw.fdb.pos, -M_PI, M_PI),gimbal_direct.yaw.direction * gimbal_direct.yaw.fdb.vel);
+		 gimbal_direct.yaw.set.tor = gimbal_direct.yaw.direction * GimbalLqrEso_CalcYaw(gimbal_direct.yaw.fdb.pos, gimbal_direct.yaw.direction * gimbal_direct.yaw.fdb.vel, gimbal_direct.yaw.direction * gimbal_direct.yaw.fdb.tor, gimbal_direct.reference.yaw, (uint8_t)(!gimbal_direct.yaw.offline));
 
 	}
 	//VOFA调试

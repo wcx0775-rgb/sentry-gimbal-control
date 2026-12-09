@@ -2087,6 +2087,26 @@
               <FileType>5</FileType>
               <FilePath>..\components\controller\LQR.h</FilePath>
             </File>
+            <File>
+              <FileName>yaw_auto_lqr_eso_controller.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\components\controller\yaw_auto_lqr_eso_controller.c</FilePath>
+            </File>
+            <File>
+              <FileName>yaw_auto_lqr_eso_controller.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\components\controller\yaw_auto_lqr_eso_controller.h</FilePath>
+            </File>
+            <File>
+              <FileName>gimbal_lqr_eso.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\components\controller\gimbal_lqr_eso.c</FilePath>
+            </File>
+            <File>
+              <FileName>gimbal_lqr_eso.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\components\controller\gimbal_lqr_eso.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

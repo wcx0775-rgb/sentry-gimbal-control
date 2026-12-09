@@ -39,6 +39,7 @@
 #include "VOFA.h"
 #include "usb_task.h"
 #include "LQR.h"
+#include "gimbal_lqr_eso.h"
 #include "signal_generator.h"
 #include "CAN_cmd_gaoqing.h"
 
