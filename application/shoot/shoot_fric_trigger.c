@@ -109,29 +109,30 @@ void ShootSetMode(void)
 	if (switch_is_up(SHOOT.rc->rc.s[SHOOT_MODE_CHANNEL]))//上档防止误触
 	{
 
-//		SHOOT.state = FRIC_READY;
-//		if(SHOOT.rc->rc.ch[4] > 300)
-//		{
-//			SHOOT.mode = LOAD_BURSTFIRE;
-//		}
-//		else
-//		{
-//			SHOOT.mode = LOAD_STOP;
+		SHOOT.state = FRIC_READY;
+		if(SHOOT.rc->rc.ch[4] > 300)
+		{
+			SHOOT.mode = LOAD_BURSTFIRE;
+		}
+		else
+		{
+			SHOOT.mode = LOAD_STOP;
+        }
         // 在上档时，默认强制开启摩擦轮，时刻准备射击
-        SHOOT.state = FRIC_READY;
+        // SHOOT.state = FRIC_READY;
         
         // 【核心逻辑】：判断是否按住了鼠标右键
 //        if (SHOOT.rc->mouse.press_r) 
 //        
             // 按住右键时，完全由视觉指令接管拨盘开火权
-            if (vision_data.shoot_cmd == 1)
-            {
-                SHOOT.mode = LOAD_BURSTFIRE;   // 视觉锁定，自动连发
-            }
-            else 
-            {
-                SHOOT.mode = LOAD_STOP;        // 视觉未锁定，停火等待
-            }
+            // if (vision_data.shoot_cmd == 1)
+            // {
+            //     SHOOT.mode = LOAD_BURSTFIRE;   // 视觉锁定，自动连发
+            // }
+            // else 
+            // {
+            //     SHOOT.mode = LOAD_STOP;        // 视觉未锁定，停火等待
+            // }
 //		
 //		else 
 //		{
@@ -141,42 +142,42 @@ void ShootSetMode(void)
 	
 	}
 	else if(switch_is_mid(SHOOT.rc->rc.s[SHOOT_MODE_CHANNEL]))
-{
-    // 第一步：键鼠(Q/E)控制摩擦轮（连发的前提，摩擦轮就绪才能有效连发）
-    if(SHOOT.rc->key.v & KEY_PRESSED_OFFSET_Q) // Q键：启动摩擦轮（连发必备）
     {
-        SHOOT.fric_flag = 1; // 置位摩擦轮启动标志
-    }
-    else if(SHOOT.rc->key.v & KEY_PRESSED_OFFSET_E) // E键：关闭摩擦轮（停止连发保障）
-    {
-        SHOOT.fric_flag = 0; // 复位摩擦轮启动标志
-    }
-
-    // 第二步：更新摩擦轮状态（就绪/未就绪）
-    if (SHOOT.fric_flag)
-    {
-        SHOOT.state = FRIC_READY; // 摩擦轮就绪，可进行连发
-    }
-    else
-    {
-        SHOOT.state = FRIC_NOT_READY; // 摩擦轮未就绪，无法连发
-        SHOOT.mode = LOAD_STOP; // 强制置为停止模式，避免无效操作
-    }
-
-    // 第三步：键鼠触发连发（核心逻辑，仅保留连发/停止两种模式）
-    if (SHOOT.state == FRIC_READY) // 只有摩擦轮就绪时，才响应连发指令
-    {
-        // 方式1：鼠标右键按下 → 连发，松开 → 停止（和你原有代码操作一致）
-        if (SHOOT.rc->mouse.press_l)
+        // 第一步：键鼠(Q/E)控制摩擦轮（连发的前提，摩擦轮就绪才能有效连发）
+        if(SHOOT.rc->key.v & KEY_PRESSED_OFFSET_Q) // Q键：启动摩擦轮（连发必备）
         {
-            SHOOT.mode = LOAD_BURSTFIRE; // 进入连发模式
+            SHOOT.fric_flag = 1; // 置位摩擦轮启动标志
+        }
+        else if(SHOOT.rc->key.v & KEY_PRESSED_OFFSET_E) // E键：关闭摩擦轮（停止连发保障）
+        {
+            SHOOT.fric_flag = 0; // 复位摩擦轮启动标志
+        }
+
+        // 第二步：更新摩擦轮状态（就绪/未就绪）
+        if (SHOOT.fric_flag)
+        {
+            SHOOT.state = FRIC_READY; // 摩擦轮就绪，可进行连发
         }
         else
         {
-            SHOOT.mode = LOAD_STOP; // 退出连发，置为停止模式
+            SHOOT.state = FRIC_NOT_READY; // 摩擦轮未就绪，无法连发
+            SHOOT.mode = LOAD_STOP; // 强制置为停止模式，避免无效操作
+        }
+
+        // 第三步：键鼠触发连发（核心逻辑，仅保留连发/停止两种模式）
+        if (SHOOT.state == FRIC_READY) // 只有摩擦轮就绪时，才响应连发指令
+        {
+            // 方式1：鼠标右键按下 → 连发，松开 → 停止（和你原有代码操作一致）
+            if (SHOOT.rc->mouse.press_l)
+            {
+                SHOOT.mode = LOAD_BURSTFIRE; // 进入连发模式
+            }
+            else
+            {
+                SHOOT.mode = LOAD_STOP; // 退出连发，置为停止模式
+            }
         }
     }
-}
 	else if(switch_is_down(SHOOT.rc->rc.s[SHOOT_MODE_CHANNEL]))
 	{
 		SHOOT.state = FRIC_NOT_READY;
@@ -203,12 +204,12 @@ void ShootSetMode(void)
         SHOOT.mode = LOAD_STOP;
     }
 	// 1. 通过CAN接口获取下板发来的最新热量数据
-    get_shoot_heat_from_can(&SHOOT.heat_limit, &SHOOT.heat);
+    // get_shoot_heat_from_can(&SHOOT.heat_limit, &SHOOT.heat);
 	
-	if (SHOOT.heat_limit != 0 && (SHOOT.heat + SHOOT_HEAT_REMAIN_VALUE) > SHOOT.heat_limit)
-    {
-        SHOOT.mode = LOAD_STOP;
-    }
+	// if (SHOOT.heat_limit != 0 && (SHOOT.heat + SHOOT_HEAT_REMAIN_VALUE) > SHOOT.heat_limit)
+    // {
+    //     SHOOT.mode = LOAD_STOP;
+    // }
 }	
 /*-------------------- Observe --------------------*/
 

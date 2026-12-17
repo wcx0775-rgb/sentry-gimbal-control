@@ -133,7 +133,7 @@
 //电机std_id
 #define STD_ID 0x200
 //单环拨弹速度
-#define TRIGGER_SPEED               (350.0f)//(700.0f)
+#define TRIGGER_SPEED               (-350.0f)//(700.0f)
 //摩擦轮速度
 #define FRIC_R_SPEED                (650.0f)  //(686.0f) 
 #define FRIC_L_SPEED                (-650.0f) //(-686.0f) 
